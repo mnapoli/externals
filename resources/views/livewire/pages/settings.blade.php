@@ -65,15 +65,12 @@ new #[Layout('components.layouts.app')] class extends Component {
                     <span class="block text-sm text-muted">A page with your GitHub profile, the threads you wrote in, your RFCs and your official votes. Your name links to it in the threads. Your email addresses are never shown.</span>
                 </span>
             </label>
-            @if($publicProfile)
-                <p class="pl-7 text-sm">
-                    @if($hasPosted)
-                        <a href="{{ $user->profileUrl() }}" class="font-mono text-accent-strong underline decoration-accent-line underline-offset-2 hover:text-accent">{{ Str::after($user->profileUrl(), '://') }}</a>
-                    @else
-                        <span class="text-muted">Your profile will appear once you have sent a message to the mailing list from one of the addresses below.</span>
-                    @endif
-                </p>
-            @endif
+            <p class="pl-7 text-sm">
+                <a href="{{ $user->profileUrl() }}" class="font-mono text-accent-strong underline decoration-accent-line underline-offset-2 hover:text-accent">{{ Str::after($user->profileUrl(), '://') }}</a>
+                @if(! $hasPosted)
+                    <span class="block mt-1 text-muted">Not visible yet: no message on the mailing list comes from the addresses below.</span>
+                @endif
+            </p>
         </div>
     </section>
 

@@ -85,17 +85,34 @@
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </a>
                 @auth
-                    <a href="{{ route('settings') }}" class="inline-flex items-center gap-2 h-9 px-1.5 sm:px-2 rounded-md hover:bg-subtle" title="Settings">
-                        <img class="w-6 h-6 rounded-full bg-subtle" src="https://github.com/{{ auth()->user()->name }}.png?size=48" alt="">
-                        <span class="hidden sm:inline font-mono text-xs text-ink-soft">{{ auth()->user()->name }}</span>
-                        <span class="sr-only">Settings</span>
-                    </a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-muted hover:text-ink hover:bg-subtle cursor-pointer" aria-label="Log out" title="Log out">
-                            <svg class="w-4 h-4" viewBox="0 0 512 512" aria-hidden="true"><path d="M304 336v40a40 40 0 01-40 40H104a40 40 0 01-40-40V136a40 40 0 0140-40h152c22.09 0 48 17.91 48 40v40M368 336l80-80-80-80M176 256h256" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
+                    {{-- Account menu: profile, settings, log out --}}
+                    <div class="relative" x-data="{ open: false }" @keydown.escape.window="if (open) { open = false; $refs.trigger.focus() }" @click.outside="open = false">
+                        <button type="button" x-ref="trigger" @click="open = ! open" :aria-expanded="open" aria-haspopup="true" aria-controls="account-menu"
+                                class="inline-flex items-center gap-2 h-9 px-1.5 sm:px-2 rounded-md hover:bg-subtle cursor-pointer" :class="open && 'bg-subtle'">
+                            <img class="w-6 h-6 rounded-full bg-subtle" src="https://github.com/{{ auth()->user()->name }}.png?size=48" alt="">
+                            <span class="hidden sm:inline font-mono text-xs text-ink-soft">{{ auth()->user()->name }}</span>
+                            <span class="sr-only">Account</span>
+                            <x-chevron :disclosure="false" class="w-3 h-3 text-faint" />
                         </button>
-                    </form>
+                        <div id="account-menu" x-show="open" x-cloak x-transition.opacity.duration.100ms
+                             class="absolute right-0 top-full mt-1.5 w-52 py-1 card shadow-lg text-sm">
+                            <a href="{{ auth()->user()->profileUrl() }}" class="flex items-center gap-2.5 px-3 py-2 text-ink hover:bg-subtle">
+                                <svg class="w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                                Your profile
+                            </a>
+                            <a href="{{ route('settings') }}" class="flex items-center gap-2.5 px-3 py-2 text-ink hover:bg-subtle">
+                                <svg class="w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+                                Settings
+                            </a>
+                            <form method="POST" action="{{ route('logout') }}" class="mt-1 pt-1 border-t border-line">
+                                @csrf
+                                <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 text-ink hover:bg-subtle cursor-pointer">
+                                    <svg class="w-4 h-4 text-muted" viewBox="0 0 512 512" aria-hidden="true"><path d="M304 336v40a40 40 0 01-40 40H104a40 40 0 01-40-40V136a40 40 0 0140-40h152c22.09 0 48 17.91 48 40v40M368 336l80-80-80-80M176 256h256" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
+                                    Log out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 @else
                     <a href="{{ route('login') }}" rel="nofollow" title="Log in to track unread emails, vote and react"
                        class="inline-flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded-md border border-line-strong bg-surface text-ink hover:border-accent-line whitespace-nowrap">
