@@ -120,6 +120,8 @@ new #[Layout('components.layouts.app')] class extends Component {
             let ticking = false;
             window.addEventListener('scroll', () => { if (! ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false }) } }, { passive: true });
             onScroll();
+            // The thread list links its new messages here
+            if (location.hash === '#first-unread') this.nextUnread();
         },
         go(id) {
             if (! id) return;
