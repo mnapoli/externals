@@ -147,3 +147,32 @@ test('callback with socialite failure renders error view', function (): void {
     $response->assertViewHas('error', 'boom');
     $this->assertGuest();
 });
+
+test('callback stores the public fields of the GitHub profile', function (): void {
+    Socialite::fake('github', (new SocialiteUser)->setRaw([
+        'name' => 'The Octocat', 'bio' => ' Loves PHP ', 'company' => '@github', 'location' => 'San Francisco', 'blog' => '',
+    ])->map(['id' => '12345', 'nickname' => 'octocat']));
+
+    $this->get('/login?code=abc');
+
+    $this->assertDatabaseHas('users', [
+        'githubId' => '12345', 'githubName' => 'The Octocat', 'githubBio' => 'Loves PHP',
+        'githubCompany' => '@github', 'githubLocation' => 'San Francisco', 'githubBlog' => null,
+    ]);
+});
+
+test('the settings refresh the profile and the addresses by going through GitHub again', function (): void {
+    $user = User::factory()->create(['githubId' => '12345', 'name' => 'octocat', 'email' => 'octocat@github.com']);
+    Socialite::fake('github', (new SocialiteUser)->setToken('token')->setRaw(['name' => 'The Octocat'])->map(['id' => '12345', 'nickname' => 'octocat']));
+    Http::fake(['https://api.github.com/user/emails' => Http::response([
+        ['email' => 'octocat@php.net', 'primary' => true, 'verified' => true],
+    ])]);
+
+    $this->actingAs($user)->post('/settings/github')->assertRedirect('https://socialite.fake/github/authorize');
+    $this->get('/login?code=abc')
+        ->assertRedirect(route('settings'))
+        ->assertSessionHas('status', GithubController::REFRESHED_MESSAGE);
+
+    expect($user->fresh()->githubName)->toBe('The Octocat');
+    expect($user->verifiedEmails())->toBe(['octocat@php.net']);
+});

@@ -85,8 +85,11 @@
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </a>
                 @auth
-                    <img class="hidden sm:block w-6 h-6 rounded-full bg-subtle" src="https://github.com/{{ auth()->user()->name }}.png?size=48" alt="">
-                    <span class="hidden sm:inline font-mono text-xs text-ink-soft">{{ auth()->user()->name }}</span>
+                    <a href="{{ route('settings') }}" class="inline-flex items-center gap-2 h-9 px-1.5 sm:px-2 rounded-md hover:bg-subtle" title="Settings">
+                        <img class="w-6 h-6 rounded-full bg-subtle" src="https://github.com/{{ auth()->user()->name }}.png?size=48" alt="">
+                        <span class="hidden sm:inline font-mono text-xs text-ink-soft">{{ auth()->user()->name }}</span>
+                        <span class="sr-only">Settings</span>
+                    </a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-muted hover:text-ink hover:bg-subtle cursor-pointer" aria-label="Log out" title="Log out">
@@ -156,8 +159,8 @@
                 Search by <a class="underline decoration-line-strong underline-offset-2 hover:text-ink" href="https://www.algolia.com">Algolia</a>, avatars by GitHub and <a class="underline decoration-line-strong underline-offset-2 hover:text-ink" href="https://gravatar.com">Gravatar</a>.
             </p>
             <p>
-                <strong class="font-semibold text-ink-soft">About data:</strong> if you log in with GitHub, we store your GitHub ID, username, the verified email addresses of your GitHub account, and which threads you have already read. No GitHub token is stored.
-                Your addresses are used to show your GitHub avatar next to the emails you send to the mailing list, and are never shared or sold.
+                <strong class="font-semibold text-ink-soft">About data:</strong> if you log in with GitHub, we store your GitHub ID, username, public profile (name, bio, company, location, website), the verified email addresses of your GitHub account, and which threads you have already read. No GitHub token is stored.
+                Your addresses are used to show your GitHub avatar next to the emails you send to the mailing list and to list them on your public profile, which you can turn off in the settings. Your addresses are never shown, shared or sold.
             </p>
             <p>
                 <strong class="font-semibold text-ink-soft">For AI agents:</strong> add <code class="font-mono text-xs">.md</code> to any thread URL to read it as Markdown (or send <code class="font-mono text-xs">Accept: text/markdown</code>),

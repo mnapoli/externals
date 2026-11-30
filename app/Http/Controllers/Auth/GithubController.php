@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Actions\GetOrCreateUser;
 use App\Http\Controllers\Controller;
+use App\Support\GithubProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -21,7 +22,9 @@ class GithubController extends Controller
      * Shown once, to accounts that predate the storage of emails, at the login that stores their address.
      * The footer of every page says the same thing permanently.
      */
-    public const string EMAIL_STORED_MESSAGE = 'Externals now stores the email addresses of your GitHub account (%s). They are used to show your GitHub avatar next to the emails you send to the mailing list, and are never shared or sold.';
+    public const string EMAIL_STORED_MESSAGE = 'Externals now stores the email addresses of your GitHub account (%s). They are used to show your GitHub avatar next to the emails you send to the mailing list and to link them to your public profile (which you can turn off in the settings). They are never shared or sold.';
+
+    public const string REFRESHED_MESSAGE = 'Your GitHub profile and addresses are up to date.';
 
     /**
      * GitHub redirects back to this same URL after authorization, so this
@@ -30,17 +33,27 @@ class GithubController extends Controller
      */
     public function __invoke(Request $request): Response
     {
-        if ($request->user()) {
-            return redirect('/');
-        }
-
         if (! $request->has('code')) {
+            if ($request->user()) {
+                return redirect('/');
+            }
             $this->rememberPageToReturnTo($request);
 
             return Socialite::driver('github')->redirect();
         }
 
         return $this->handleCallback($request);
+    }
+
+    /**
+     * From the settings: goes through GitHub again to fetch the profile and the addresses, which are only
+     * available with the token of the user. GitHub sends the user straight back, as the app is already authorized.
+     */
+    public function refresh(): Response
+    {
+        redirect()->setIntendedUrl(route('settings'));
+
+        return Socialite::driver('github')->redirect();
     }
 
     /**
@@ -62,7 +75,9 @@ class GithubController extends Controller
             (string) $githubUser->getNickname(),
             $emails['primary'] ?? $githubUser->getEmail(),
             $emails['verified'],
+            $this->profile($githubUser),
         );
+        $wasLoggedIn = $request->user()?->is($user) ?? false;
         // Read before Auth::login(), which saves the remember token and resets wasChanged()
         $emailJustStored = ! $user->wasRecentlyCreated && $user->wasChanged('email') && $user->getPrevious()['email'] === null;
 
@@ -71,9 +86,21 @@ class GithubController extends Controller
 
         if ($emailJustStored) {
             $request->session()->flash('status', sprintf(self::EMAIL_STORED_MESSAGE, $user->email));
+        } elseif ($wasLoggedIn) {
+            $request->session()->flash('status', self::REFRESHED_MESSAGE);
         }
 
         return redirect()->intended('/');
+    }
+
+    /**
+     * The public fields of the profile, null if GitHub did not send them.
+     */
+    private function profile(mixed $githubUser): ?GithubProfile
+    {
+        $raw = $githubUser instanceof OAuthTwoUser ? $githubUser->getRaw() : null;
+
+        return is_array($raw) && $raw !== [] ? GithubProfile::fromApi($raw) : null;
     }
 
     /**

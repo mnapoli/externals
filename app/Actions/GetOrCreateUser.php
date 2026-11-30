@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Models\User;
+use App\Support\GithubProfile;
 use Illuminate\Support\Facades\DB;
 
 class GetOrCreateUser
@@ -12,11 +13,15 @@ class GetOrCreateUser
     /**
      * @param  ?string  $githubEmail  Primary address of the GitHub account
      * @param  list<string>  $verifiedEmails  Every verified address of the GitHub account
+     * @param  ?GithubProfile  $profile  Null when GitHub did not send it: keep the one we have
      */
-    public function handle(string $githubId, string $githubName, ?string $githubEmail = null, array $verifiedEmails = []): User
+    public function handle(string $githubId, string $githubName, ?string $githubEmail = null, array $verifiedEmails = [], ?GithubProfile $profile = null): User
     {
         $user = User::where('githubId', $githubId)->first() ?? new User(['githubId' => $githubId]);
         $user->name = $githubName;
+        if ($profile !== null) {
+            $user->fill($profile->toColumns());
+        }
         // GitHub sends nothing when it could not list the addresses: keep the ones we have
         if ($githubEmail !== null && $githubEmail !== '') {
             $user->email = $githubEmail;

@@ -6,6 +6,7 @@ use App\Models\Email;
 use App\Models\Vote;
 use App\Services\Email\ReactionQuery;
 use App\Services\Email\ThreadQuery;
+use App\Services\Profile\Profiles;
 use App\Services\Rfc\RfcThreads;
 use App\Services\Rfc\ThreadRfcs;
 use App\Support\Email\SubjectTags;
@@ -82,6 +83,8 @@ new #[Layout('components.layouts.app')] class extends Component {
             'unreadCount' => $userId !== null ? count(array_filter($messages, fn(ThreadItem $item) => ! $item->email->isRead)) : 0,
             // Lowercased: MySQL groups the participants regardless of the case of their address
             'avatars' => collect($participants)->whereNotNull('email')->mapWithKeys(fn($participant) => [mb_strtolower($participant->email) => $participant->avatarUrl])->all(),
+            // Names link to the profile of the senders who have a public one
+            'profiles' => app(Profiles::class)->linksOf(collect($participants)->pluck('email')),
             'reactions' => app(ReactionQuery::class)->forEmails(array_map(fn(ThreadItem $item) => $item->email->number, $messages), $userId !== null ? (int) $userId : null),
             'votes' => (int) Vote::where('emailNumber', $this->number)->sum('value'),
             'userVote' => $userId !== null ? (int) (Vote::where('userId', $userId)->where('emailNumber', $this->number)->value('value') ?? 0) : 0,
@@ -272,7 +275,7 @@ new #[Layout('components.layouts.app')] class extends Component {
 
         <div class="mt-6 flex flex-col gap-3">
             @foreach($thread as $item)
-                <x-thread-item :item="$item" :reactions="$reactions" :avatars="$avatars" />
+                <x-thread-item :item="$item" :reactions="$reactions" :avatars="$avatars" :profiles="$profiles" />
             @endforeach
         </div>
     </div>
