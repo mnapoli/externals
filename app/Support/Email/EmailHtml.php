@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Email;
 
 use App\Support\CodeHighlighter;
+use Dom\HTMLDocument;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
@@ -23,6 +24,20 @@ class EmailHtml
     public static function present(string $html): string
     {
         return app(CodeHighlighter::class)->highlight(self::foldLongQuotes(self::unwrapLines($html)));
+    }
+
+    /**
+     * The start of what the author wrote, without what they quote nor code, as plain text.
+     */
+    public static function excerpt(string $html, int $length = 220): string
+    {
+        $document = HTMLDocument::createFromString('<!DOCTYPE html><body>' . $html, LIBXML_NOERROR);
+        foreach ([...$document->querySelectorAll('blockquote, pre')] as $node) {
+            $node->remove();
+        }
+        $text = mb_trim((string) preg_replace('/\s+/u', ' ', (string) $document->body?->textContent));
+
+        return mb_strlen($text) > $length ? mb_rtrim(mb_substr($text, 0, $length)) . '…' : $text;
     }
 
     /**

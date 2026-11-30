@@ -43,3 +43,10 @@ test('non ASCII text survives quote folding', function (): void {
 
     expect(EmailHtml::foldLongQuotes($html))->toContain('<p>Düsterhus – “quotes” 👍</p>');
 });
+
+test('the excerpt keeps what the author wrote, without quotes nor code', function (): void {
+    $html = "<blockquote>\n<p>The question</p>\n</blockquote>\n<p>My  answer,</p>\n<pre><code>echo 1;</code></pre>\n<p>with <b>details</b>.</p>";
+
+    expect(EmailHtml::excerpt($html))->toBe('My answer, with details.');
+    expect(EmailHtml::excerpt('<p>' . str_repeat('word ', 10) . '</p>', 12))->toBe('word word wo…');
+});

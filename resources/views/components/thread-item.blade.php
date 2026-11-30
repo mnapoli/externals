@@ -1,4 +1,4 @@
-@props(['item', 'reactions' => [], 'avatars' => []])
+@props(['item', 'reactions' => [], 'avatars' => [], 'profiles' => []])
 
 {{-- Replies are indented up to this depth; deeper replies stay at that level and say who they answer --}}
 @php($maxIndent = 3)
@@ -24,7 +24,12 @@
         ])>
         <header class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-3 sm:pl-4 pr-1 py-1.5 text-[13px] text-muted" :class="open && 'border-b border-line/60'">
             <x-avatar :name="$email->from->getNameOrEmail()" :url="$avatars[mb_strtolower($email->from->email ?? '')] ?? null" aria-hidden="true" />
-            <span class="author font-semibold text-sm text-ink">{{ $email->from->getNameOrEmail() }}</span>
+            @php($profileUrl = $profiles[mb_strtolower($email->from->email ?? '')] ?? null)
+            @if($profileUrl)
+                <a href="{{ $profileUrl }}" class="author font-semibold text-sm text-ink hover:text-accent hover:underline underline-offset-2">{{ $email->from->getNameOrEmail() }}</a>
+            @else
+                <span class="author font-semibold text-sm text-ink">{{ $email->from->getNameOrEmail() }}</span>
+            @endif
             @if($parent && $depth > $maxIndent)
                 <a href="#{{ $parent->number }}" class="font-mono text-[11px] text-muted bg-subtle hover:text-ink px-1.5 py-0.5 rounded whitespace-nowrap"
                    title="In reply to {{ $parent->from->getNameOrEmail() }}">↳ {{ $parent->from->getNameOrEmail() }}</a>
@@ -69,7 +74,7 @@
                 'ml-2 sm:ml-3 pl-3 sm:pl-5 border-l border-line-strong/70' => $depth < $maxIndent,
             ])>
             @foreach($item->replies as $reply)
-                <x-thread-item :item="$reply" :reactions="$reactions" :avatars="$avatars" />
+                <x-thread-item :item="$reply" :reactions="$reactions" :avatars="$avatars" :profiles="$profiles" />
             @endforeach
         </div>
     @endif

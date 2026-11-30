@@ -36,6 +36,11 @@ Route::get('/rfc/{slug}.md', RfcMarkdownController::class)->where('slug', '[A-Za
 Route::livewire('/rfc', 'pages.rfcs')->middleware(ServeMarkdown::class . ':' . RfcListMarkdownController::class);
 Route::livewire('/rfc/{slug}', 'pages.rfc')->where('slug', '[A-Za-z0-9_.\-/]+')->middleware(ServeMarkdown::class . ':' . RfcMarkdownController::class);
 
+// GitHub usernames: letters, digits and hyphens
+Route::livewire('/user/{login}', 'pages.profile')->where('login', '[A-Za-z0-9-]+');
+Route::livewire('/settings', 'pages.settings')->middleware('auth')->name('settings');
+Route::post('/settings/github', [GithubController::class, 'refresh'])->middleware('auth')->name('settings.github');
+
 Route::get('/search', SearchController::class);
 Route::get('/search.md', SearchMarkdownController::class)->withoutMiddleware('web');
 

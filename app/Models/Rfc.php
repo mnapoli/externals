@@ -97,6 +97,18 @@ class Rfc extends Model
     }
 
     /**
+     * The addresses of all the authors, lowercased.
+     *
+     * @return list<string>
+     */
+    public function authorEmails(): array
+    {
+        preg_match_all('/' . self::EMAIL_PATTERN . '/u', (string) $this->authors, $matches);
+
+        return array_values(array_unique(array_map(mb_strtolower(...), $matches[0])));
+    }
+
+    /**
      * All the authors, without their email addresses, e.g. "Larry Garfield, Ilija Tovilo"
      */
     public function authorNames(): string
