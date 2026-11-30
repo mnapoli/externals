@@ -139,7 +139,7 @@ new class extends Component {
                     <x-participants :participants="$participants[$thread->number] ?? []" compact />
                     <span class="font-mono text-[11px] text-muted">{{ $thread->emailCount }} {{ Str::plural('message', $thread->emailCount) }}</span>
                     @if($thread->newCount > 0)
-                        <span class="font-mono text-[11px] font-semibold text-accent-strong">{{ $thread->newCount }} new</span>
+                        <a href="/message/{{ $thread->number }}#first-unread" class="font-mono text-[11px] font-semibold text-accent-strong hover:underline underline-offset-2" title="Go to the first new message">{{ $thread->newCount }} new</a>
                     @endif
                     <a href="/message/{{ $thread->number }}" class="sm:hidden font-mono text-[11px] text-muted hover:text-ink" title="Last message {{ $thread->lastUpdate->format('D, M j, Y \a\t H:i T') }}"><time datetime="{{ $thread->lastUpdate->toAtomString() }}">{{ $thread->lastUpdate->diffForHumans(short: true) }}</time></a>
                     @if($thread->votes < -1)<span class="text-[11px] text-muted">low score</span>@endif

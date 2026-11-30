@@ -58,7 +58,7 @@ test('user can vote on the thread page', function (): void {
         ->assertSet('userVote', 0);
 });
 
-test('the thread list counts the messages received since the last visit', function (): void {
+test('the thread list counts the messages received since the last visit and links to the first one', function (): void {
     $user = User::factory()->create();
     $root = Email::factory()->create(['number' => 1, 'fetchDate' => '2026-01-01 10:00:00']);
     Email::factory()->replyTo($root)->create(['number' => 2, 'fetchDate' => '2026-01-03 10:00:00']);
@@ -68,6 +68,7 @@ test('the thread list counts the messages received since the last visit', functi
 
     Livewire::actingAs($user)
         ->test('thread-list', ['mode' => 'latest'])
+        ->assertSeeHtml('<a href="/message/1#first-unread"')
         ->assertSee('2 new');
 });
 
