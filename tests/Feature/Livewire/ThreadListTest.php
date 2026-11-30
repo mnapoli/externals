@@ -122,3 +122,19 @@ test('threads link to the RFCs they discuss', function (): void {
     expect(mb_substr_count($html, 'href="/rfc/pipe-operator-v3"'))->toBe(1);
     expect($html)->toContain('RFC · Voting');
 });
+
+test('threads never opened are highlighted like threads with new messages', function (): void {
+    $user = User::factory()->create();
+    Email::factory()->create(['number' => 1, 'subject' => 'Never opened', 'fetchDate' => '2026-01-01 10:00:00']);
+    $read = Email::factory()->create(['number' => 2, 'subject' => 'Already read', 'fetchDate' => '2026-01-01 10:00:00']);
+    app(RefreshAllThreads::class)->handle();
+    DB::table('user_emails_read')->insert(['emailId' => $read->id, 'userId' => $user->id, 'lastReadDate' => '2026-01-02 10:00:00']);
+
+    $html = Livewire::actingAs($user)->test('thread-list', ['mode' => 'latest'])->html();
+
+    // Livewire puts a comment after the @if
+    expect($html)->toMatch('#Unread: </span>(<!--.*?-->)?Never opened#')
+        ->not->toMatch('#Unread: </span>(<!--.*?-->)?Already read#')
+        ->and(mb_substr_count($html, ' unread bg-highlight'))->toBe(1)
+        ->and($html)->not->toContain(' new</span>');
+});

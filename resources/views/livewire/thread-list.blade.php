@@ -116,39 +116,45 @@ new class extends Component {
         @foreach($threads as $thread)
             @php($subject = \App\Support\Email\SubjectTags::parse($thread->subject))
             @php($primaryRfc = ($rfcs[$thread->number] ?? null)?->primary)
+            {{-- "RFC" and "Discussion" would repeat the RFC badge --}}
+            @php($tags = $primaryRfc === null ? $subject->tags : $subject->tagsExcept('RFC', 'Discussion'))
+            @php($hasTags = $primaryRfc !== null || $tags !== [])
+            {{-- Unread: never opened, or new messages since the last visit; the row's highlight is the only sign of it --}}
             @php($unread = auth()->check() && ! $thread->isRead)
+            {{-- Titles line up on the left: the tags go to the right, above the date (below the title on phones) --}}
             <li wire:key="thread-{{ $thread->number }}"
                 @class([
-                    'grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[3rem_minmax(0,1fr)_auto] gap-x-3 sm:gap-x-4 items-center px-3 sm:px-4 py-3.5 border-b border-line last:border-b-0',
-                    'bg-highlight shadow-[inset_3px_0_0_var(--color-accent)] hover:bg-highlight-strong' => $thread->newCount > 0,
-                    'hover:bg-highlight' => $thread->newCount === 0,
+                    'grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[3rem_minmax(0,1fr)_auto] gap-x-3 sm:gap-x-4 gap-y-1.5 items-center px-3 sm:px-4 py-3.5 border-b border-line last:border-b-0',
+                    'unread bg-highlight shadow-[inset_3px_0_0_var(--color-accent)] hover:bg-highlight-strong' => $unread,
+                    'hover:bg-highlight' => ! $unread,
                 ])>
-                <x-thread-score class="row-start-1 col-start-2 sm:col-start-1" :votes="$thread->votes" :user-vote="$thread->userVote"
+                <x-thread-score :class="\Illuminate\Support\Arr::toCssClasses(['row-start-1 col-start-2 sm:col-start-1 sm:row-span-2', $hasTags ? 'row-span-3' : 'row-span-2'])"
+                                :votes="$thread->votes" :user-vote="$thread->userVote"
                                 up="vote({{ $thread->number }}, 1)" down="vote({{ $thread->number }}, -1)" />
-                <div class="row-start-1 col-start-1 sm:col-start-2 min-w-0">
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <a href="/message/{{ $thread->number }}"
+                   class="row-start-1 col-start-1 sm:col-start-2 min-w-0 text-[15px] sm:text-base leading-snug font-medium {{ $thread->votes < -1 ? 'text-faint' : 'text-ink' }} hover:text-accent">
+                    @if($unread)<span class="sr-only">Unread: </span>@endif{{ $subject->title }}
+                </a>
+                <div class="row-start-2 col-start-1 sm:col-start-2 min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <x-participants :participants="$participants[$thread->number] ?? []" compact />
+                    <span class="font-mono text-[11px] text-muted">{{ $thread->emailCount }} {{ Str::plural('message', $thread->emailCount) }}</span>
+                    @if($thread->newCount > 0)
+                        <span class="font-mono text-[11px] font-semibold text-accent-strong">{{ $thread->newCount }} new</span>
+                    @endif
+                    <a href="/message/{{ $thread->number }}" class="sm:hidden font-mono text-[11px] text-muted hover:text-ink" title="Last message {{ $thread->lastUpdate->format('D, M j, Y \a\t H:i T') }}"><time datetime="{{ $thread->lastUpdate->toAtomString() }}">{{ $thread->lastUpdate->diffForHumans(short: true) }}</time></a>
+                    @if($thread->votes < -1)<span class="text-[11px] text-muted">low score</span>@endif
+                </div>
+                @if($hasTags)
+                    <div class="row-start-3 col-start-1 sm:row-start-1 sm:col-start-3 sm:justify-self-end flex flex-wrap gap-1.5">
                         @if($primaryRfc)
                             <x-rfc-badge :status="$primaryRfc->status" prefix="RFC" href="/rfc/{{ $primaryRfc->slug }}" title="RFC: {{ $primaryRfc->title }}" />
                         @endif
-                        @foreach($primaryRfc === null ? $subject->tags : $subject->tagsExcept('RFC', 'Discussion') as $tag)
+                        @foreach($tags as $tag)
                             <span class="chip bg-subtle text-ink-soft">{{ $tag }}</span>
                         @endforeach
-                        <a href="/message/{{ $thread->number }}"
-                           class="text-[15px] sm:text-base leading-snug {{ $unread ? 'font-bold text-ink' : 'font-medium' }} {{ $thread->votes < -1 ? 'text-faint' : 'text-ink' }} hover:text-accent">
-                            @if($unread)<span class="inline-block w-[9px] h-[9px] mr-2 align-[2px] rounded-full bg-accent ring-[3px] ring-accent-soft" aria-hidden="true"></span><span class="sr-only">Unread: </span>@endif{{ $subject->title }}
-                        </a>
                     </div>
-                    <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <x-participants :participants="$participants[$thread->number] ?? []" />
-                        <span class="font-mono text-xs text-ink-soft">{{ $thread->emailCount }} {{ Str::plural('message', $thread->emailCount) }}</span>
-                        @if($thread->newCount > 0)
-                            <span class="inline-flex items-center rounded-full bg-accent px-2 py-0.5 font-mono text-xs font-semibold text-on-accent">{{ $thread->newCount }} new</span>
-                        @endif
-                        <a href="/message/{{ $thread->number }}" class="sm:hidden font-mono text-xs text-muted hover:text-ink" title="Last message {{ $thread->lastUpdate->format('D, M j, Y \a\t H:i T') }}"><time datetime="{{ $thread->lastUpdate->toAtomString() }}">{{ $thread->lastUpdate->diffForHumans(short: true) }}</time></a>
-                        @if($thread->votes < -1)<span class="text-xs text-muted">low score</span>@endif
-                    </div>
-                </div>
-                <a href="/message/{{ $thread->number }}" class="hidden sm:block font-mono text-xs text-muted hover:text-ink whitespace-nowrap" title="Last message {{ $thread->lastUpdate->format('D, M j, Y \a\t H:i T') }}"><time datetime="{{ $thread->lastUpdate->toAtomString() }}">{{ $thread->lastUpdate->diffForHumans() }}</time></a>
+                @endif
+                <a href="/message/{{ $thread->number }}" class="hidden sm:block row-start-2 col-start-3 justify-self-end font-mono text-xs text-muted hover:text-ink whitespace-nowrap" title="Last message {{ $thread->lastUpdate->format('D, M j, Y \a\t H:i T') }}"><time datetime="{{ $thread->lastUpdate->toAtomString() }}">{{ $thread->lastUpdate->diffForHumans() }}</time></a>
             </li>
         @endforeach
     </ol>
