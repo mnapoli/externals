@@ -121,3 +121,37 @@ test('names in a thread link to the profile of their sender', function (): void 
     User::where('name', 'joe')->update(['profileHidden' => true]);
     $this->get('/message/1')->assertDontSee(url('/user/joe'));
 });
+
+test('people see their own page before it is visible, with what to do', function (): void {
+    $joe = joe();
+
+    $this->actingAs($joe)->get('/user/joe')
+        ->assertOk()
+        ->assertSee('Your profile is not visible yet')
+        ->assertSee('joe@php.net')
+        ->assertSee(route('settings.github'), false);
+
+    $this->actingAs(User::factory()->create())->get('/user/joe')->assertNotFound();
+});
+
+test('people see their own page when they turned it off', function (): void {
+    $joe = joe();
+    $joe->update(['profileHidden' => true]);
+    Email::factory()->create(['subject' => 'Started by Joe', 'fromEmail' => 'joe@example.com']);
+
+    $this->actingAs($joe)->get('/user/joe')
+        ->assertOk()
+        ->assertSee('Your profile is turned off')
+        ->assertSee('Started by Joe');
+    auth()->logout();
+    $this->get('/user/joe')->assertNotFound();
+});
+
+test('the account menu links to the profile, the settings and logs out', function (): void {
+    $joe = joe();
+
+    $this->actingAs($joe)->get('/rfc')
+        ->assertSee('href="' . url('/user/joe') . '"', false)
+        ->assertSee('href="' . route('settings') . '"', false)
+        ->assertSee('action="' . route('logout') . '"', false);
+});

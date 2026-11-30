@@ -23,6 +23,11 @@ new #[Layout('components.layouts.app')] class extends Component {
     public function mount(string $login): mixed
     {
         $user = app(Profiles::class)->find($login);
+        // People always see their own page, even before it is public: it tells them what is missing
+        $viewer = auth()->user();
+        if ($user === null && $viewer instanceof User && mb_strtolower($viewer->name) === mb_strtolower($login)) {
+            $user = $viewer;
+        }
         if ($user === null) {
             throw new NotFoundException("No public profile for $login");
         }
@@ -73,6 +78,8 @@ new #[Layout('components.layouts.app')] class extends Component {
 
         return [
             'user' => $user,
+            'isOwner' => auth()->id() === $user->id,
+            'emails' => $emails,
             'phpNetUsername' => $phpNetUsername,
             'threads' => $threads,
             'hasMore' => $hasMore,
@@ -120,6 +127,46 @@ new #[Layout('components.layouts.app')] class extends Component {
         </div>
     </header>
 
+    @if($isOwner)
+        @if($counts['messages'] === 0)
+            {{-- Only the owner gets here: the page is a 404 for everyone else --}}
+            <section class="card max-w-2xl px-5 sm:px-6 py-5" aria-labelledby="no-messages">
+                <h2 id="no-messages" class="text-lg font-semibold">Your profile is not visible yet</h2>
+                <p class="mt-2 text-[15px] text-ink-soft leading-relaxed">
+                    It appears once a message on the mailing list comes from one of the email addresses verified on your GitHub account.
+                </p>
+                @if($emails !== [])
+                    <p class="mt-3 text-[15px] text-ink-soft">None of these addresses has sent a message yet:</p>
+                    <ul class="mt-2 space-y-1 font-mono text-sm text-ink-soft">
+                        @foreach($emails as $email)
+                            <li>{{ $email }}</li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="mt-3 text-[15px] text-warn">We don't have the addresses of your GitHub account yet: refreshing fetches them.</p>
+                @endif
+                <p class="mt-3 text-[15px] text-ink-soft leading-relaxed">
+                    If you write to the list from another address (for example your php.net one), add it on <a class="underline decoration-line-strong underline-offset-2 hover:text-ink" href="https://github.com/settings/emails">GitHub</a> and verify it, then refresh:
+                </p>
+                <form method="POST" action="{{ route('settings.github') }}" class="mt-4">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-2 h-9 px-3 rounded-md bg-accent text-on-accent text-sm font-medium hover:bg-accent-strong cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                        Refresh from GitHub
+                    </button>
+                </form>
+            </section>
+        @elseif($user->profileHidden)
+            <p role="note" class="mb-6 px-4 py-3 rounded-lg border border-warn/30 bg-warn-soft text-sm text-warn">
+                Your profile is turned off: only you can see this page, and your name is not linked in the threads.
+                <a class="underline underline-offset-2 font-medium" href="{{ route('settings') }}">Turn it on in the settings</a>.
+            </p>
+        @else
+            <p class="-mt-4 mb-6 text-sm text-muted">This is your public profile. <a class="underline decoration-line-strong underline-offset-2 hover:text-ink" href="{{ route('settings') }}">Settings</a></p>
+        @endif
+    @endif
+
+    @if($counts['messages'] > 0)
     <dl class="grid grid-cols-2 sm:grid-cols-4 card mb-8 overflow-hidden">
         @foreach([
             ['Messages', $counts['messages']],
@@ -238,4 +285,5 @@ new #[Layout('components.layouts.app')] class extends Component {
             </p>
         </aside>
     </div>
+    @endif
 </div>
