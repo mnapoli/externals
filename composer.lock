@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c17a9cd0a11718049985131e027c0bab",
+    "content-hash": "e30e064524dcb3940279eec9a3b58abc",
     "packages": [
         {
             "name": "algolia/algoliasearch-client-php",
@@ -228,16 +228,16 @@
         },
         {
             "name": "bref/bref",
-            "version": "3.0.17",
+            "version": "4.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/brefphp/bref.git",
-                "reference": "01f224a3e2abed75a14a1d80563400631f89e3aa"
+                "reference": "01623eedf9ba15fe7755df1d64881d48c7c780e8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/brefphp/bref/zipball/01f224a3e2abed75a14a1d80563400631f89e3aa",
-                "reference": "01f224a3e2abed75a14a1d80563400631f89e3aa",
+                "url": "https://api.github.com/repos/brefphp/bref/zipball/01623eedf9ba15fe7755df1d64881d48c7c780e8",
+                "reference": "01623eedf9ba15fe7755df1d64881d48c7c780e8",
                 "shasum": ""
             },
             "require": {
@@ -245,7 +245,7 @@
                 "ext-curl": "*",
                 "hollodotme/fast-cgi-client": "^4.0",
                 "nyholm/psr7": "^1.4.1",
-                "php": ">=8.2",
+                "php": ">=8.3",
                 "psr/container": "^1.0|^2.0",
                 "psr/http-message": "^1.0|^2.0",
                 "psr/http-server-handler": "^1.0",
@@ -253,22 +253,17 @@
                 "symfony/process": "^5.4|^6.4|^7.0|^8.0"
             },
             "require-dev": {
-                "async-aws/core": "^1.0",
-                "async-aws/lambda": "^2.0",
-                "aws/aws-sdk-php": "^3.172",
                 "bref/secrets-loader": "^1.0",
-                "dms/phpunit-arraysubset-asserts": "^0.5",
                 "doctrine/coding-standard": "^8.0",
                 "guzzlehttp/guzzle": "^7.5",
                 "phpstan/phpstan": "^2",
-                "phpunit/phpunit": "^10.1",
-                "symfony/console": "^5.4|^6.4|^7.0|^8.0",
+                "phpunit/phpunit": "^12.5",
                 "symfony/yaml": "^5.4|^6.4|^7.0|^8.0"
             },
             "bin": [
                 "src/bref-local"
             ],
-            "type": "project",
+            "type": "library",
             "autoload": {
                 "psr-4": {
                     "Bref\\": "src"
@@ -289,7 +284,7 @@
             ],
             "support": {
                 "issues": "https://github.com/brefphp/bref/issues",
-                "source": "https://github.com/brefphp/bref/tree/3.0.17"
+                "source": "https://github.com/brefphp/bref/tree/4.0.0-beta1"
             },
             "funding": [
                 {
@@ -301,25 +296,25 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T14:53:34+00:00"
+            "time": "2026-12-03T14:10:43+00:00"
         },
         {
             "name": "bref/laravel-bridge",
-            "version": "3.1.8",
+            "version": "4.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/brefphp/laravel-bridge.git",
-                "reference": "8364baa647a2c80ffcaedfd66e48b7d21c3c6a28"
+                "reference": "0331da7d373992f26e34c9fc2150eecda6bce7a5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/brefphp/laravel-bridge/zipball/8364baa647a2c80ffcaedfd66e48b7d21c3c6a28",
-                "reference": "8364baa647a2c80ffcaedfd66e48b7d21c3c6a28",
+                "url": "https://api.github.com/repos/brefphp/laravel-bridge/zipball/0331da7d373992f26e34c9fc2150eecda6bce7a5",
+                "reference": "0331da7d373992f26e34c9fc2150eecda6bce7a5",
                 "shasum": ""
             },
             "require": {
                 "aws/aws-sdk-php": "^3.222",
-                "bref/bref": "^3.0.16",
+                "bref/bref": "^4.0",
                 "bref/laravel-health-check": "^1",
                 "bref/monolog-bridge": "^1.0 || ^2.0",
                 "illuminate/container": "^10.0 || ^11.0 || ^12.0 || ^13.0",
@@ -371,9 +366,9 @@
             ],
             "support": {
                 "issues": "https://github.com/brefphp/laravel-bridge/issues",
-                "source": "https://github.com/brefphp/laravel-bridge/tree/3.1.8"
+                "source": "https://github.com/brefphp/laravel-bridge/tree/4.0.0-beta1"
             },
-            "time": "2026-11-15T21:06:41+00:00"
+            "time": "2026-11-26T20:28:00+00:00"
         },
         {
             "name": "bref/laravel-health-check",
@@ -5313,46 +5308,47 @@
         },
         {
             "name": "sentry/sentry-bref",
-            "version": "1.0.0",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/getsentry/sentry-bref.git",
-                "reference": "0758fddd7cf1426b2363e71ebb70a31e2355ce82"
+                "reference": "7ccf478be3f90c184a9eda2d4990a0703a14bef8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/getsentry/sentry-bref/zipball/0758fddd7cf1426b2363e71ebb70a31e2355ce82",
-                "reference": "0758fddd7cf1426b2363e71ebb70a31e2355ce82",
+                "url": "https://api.github.com/repos/getsentry/sentry-bref/zipball/7ccf478be3f90c184a9eda2d4990a0703a14bef8",
+                "reference": "7ccf478be3f90c184a9eda2d4990a0703a14bef8",
                 "shasum": ""
             },
             "require": {
-                "bref/bref": "^3.0.13",
-                "bref/logger": "^1 | ^2",
+                "bref/bref": "^3.0.13 | ^4.0",
+                "bref/logger": "^1 | ^2 | ^3",
                 "php": "^8.2",
                 "psr/http-server-middleware": "^1.0",
                 "sentry/sentry": "^4.33"
             },
             "conflict": {
                 "laravel/framework": "<12",
-                "symfony/http-foundation": "<6.4",
-                "symfony/http-kernel": "<6.4"
+                "symfony/http-foundation": "<5.4",
+                "symfony/http-kernel": "<5.4"
             },
             "require-dev": {
                 "aws/aws-sdk-php": "^3",
-                "bref/laravel-bridge": "^3",
+                "bref/laravel-bridge": "^3 | ^4",
                 "friendsofphp/php-cs-fixer": "^3.95",
                 "laravel/framework": "^12 | ^13",
                 "phpstan/phpstan": "^2",
                 "phpunit/phpunit": "^9",
                 "sentry/sentry-laravel": "^4.28",
-                "symfony/dependency-injection": "^6.4 | ^7 | ^8",
-                "symfony/event-dispatcher": "^6.4 | ^7 | ^8",
-                "symfony/http-kernel": "^6.4 | ^7 | ^8"
+                "symfony/dependency-injection": "^5.4 | ^6.4 | ^7 | ^8",
+                "symfony/event-dispatcher": "^5.4 | ^6.4 | ^7 | ^8",
+                "symfony/http-kernel": "^5.4 | ^6.4 | ^7 | ^8"
             },
             "suggest": {
                 "sentry/sentry-laravel": "For Laravel applications: Lambda contexts and cold starts in Laravel's transactions",
                 "sentry/sentry-symfony": "For Symfony applications: cold starts in Symfony's transactions"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "laravel": {
@@ -5395,7 +5391,7 @@
             ],
             "support": {
                 "issues": "https://github.com/getsentry/sentry-bref/issues",
-                "source": "https://github.com/getsentry/sentry-bref/tree/1.0.0"
+                "source": "https://github.com/getsentry/sentry-bref/tree/main"
             },
             "funding": [
                 {
@@ -5407,7 +5403,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-17T17:04:44+00:00"
+            "time": "2026-12-09T09:52:39+00:00"
         },
         {
             "name": "sentry/sentry-laravel",
@@ -12618,7 +12614,11 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "bref/bref": 10,
+        "bref/laravel-bridge": 10,
+        "sentry/sentry-bref": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
@@ -12628,5 +12628,5 @@
         "ext-pdo": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }
