@@ -52,6 +52,14 @@ Each staging deploy also runs `php artisan migrate --force`. Production migratio
 
 In production only, `externals:sync` runs every 15 minutes to pull new messages from the PHP NNTP server (see `serverless.yml`).
 
+### Deleting a message
+
+Add its number to `EmailSynchronizer::EXCLUDED_MESSAGES`, deploy, then run the command in each environment:
+
+```bash
+bref command --env=prod "externals:delete-email <number>"
+```
+
 ### Refreshing the staging database from prod
 
 Staging data drifts from prod over time. To reset staging to a copy of prod, run manually:

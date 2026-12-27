@@ -23,9 +23,10 @@ use ZBateson\MailMimeParser\MailMimeParser;
 
 class EmailSynchronizer
 {
-    /** Articles that should never be attempted to be fetched. */
-    public const array BROKEN_MESSAGES = [
+    /** Articles that should never be fetched. Those already stored are deleted with `externals:delete-email`. */
+    public const array EXCLUDED_MESSAGES = [
         992,
+        16536,
         27418,
         69049,
         69050,
@@ -64,8 +65,8 @@ class EmailSynchronizer
             for ($number = $numberOfLastEmailSynchronized + 1; $number <= $numberOfLastEmailToSynchronize; $number++) {
                 $count++;
 
-                if (in_array($number, self::BROKEN_MESSAGES, true)) {
-                    Log::warning("Skipping blacklisted message $number");
+                if (in_array($number, self::EXCLUDED_MESSAGES, true)) {
+                    Log::warning("Skipping excluded message $number");
 
                     continue;
                 }

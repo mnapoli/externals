@@ -12,4 +12,9 @@ class ReadOnlySearchIndex implements SearchIndex
     {
         // Intentionally a no-op
     }
+
+    public function deleteEmail(int $number): void
+    {
+        // Intentionally a no-op
+    }
 }
