@@ -32,4 +32,9 @@ class AlgoliaSearchIndex implements SearchIndex
             ],
         );
     }
+
+    public function deleteEmail(int $number): void
+    {
+        $this->searchClient->deleteObject($this->indexPrefix . 'emails', (string) $number);
+    }
 }
