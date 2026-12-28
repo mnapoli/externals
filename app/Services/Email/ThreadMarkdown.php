@@ -163,7 +163,8 @@ class ThreadMarkdown
     {
         $output = [];
         $inNestedQuote = false;
-        foreach (preg_split('/\R/', $content) ?: [] as $line) {
+        // Without the "u" flag, \R matches the byte 0x85, which is also inside characters like "⅔" or "Å"
+        foreach (preg_split('/\R/u', $content) ?: [] as $line) {
             if (preg_match('/^\s*>\s*>/', $line)) {
                 if (! $inNestedQuote) {
                     $output[] = '> > […]';
