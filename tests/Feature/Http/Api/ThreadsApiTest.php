@@ -97,6 +97,17 @@ test('returns a thread with its messages as markdown', function (): void {
     $response->assertJsonPath('data.messages.1.content', "> Please review.\n\nLooks good.");
 });
 
+test('characters that contain the byte 0x85 are not split', function (): void {
+    Email::factory()->create([
+        'number' => 100,
+        'source' => "Subject: Test\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nA majority of ⅔ is needed, says Åsa.\r\n",
+    ]);
+
+    $this->getJson('/api/threads/100')
+        ->assertOk()
+        ->assertJsonPath('data.messages.0.content', 'A majority of ⅔ is needed, says Åsa.');
+});
+
 test('redirects a reply to its thread', function (): void {
     threadWithReply();
 

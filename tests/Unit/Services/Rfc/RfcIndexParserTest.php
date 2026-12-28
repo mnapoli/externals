@@ -56,3 +56,10 @@ test('parses the RFC index of the wiki', function (): void {
         ['no_title', 'no_title', RfcStatus::Declined, null, null, 8],
     ]);
 });
+
+test('characters that contain the byte 0x85 are not split', function (): void {
+    $entries = (new RfcIndexParser)->parse("===== Accepted =====\n\n  * [[rfc:two_thirds|Require a ⅔ majority]]\n");
+
+    expect($entries)->toHaveCount(1)
+        ->and($entries[0]->title)->toBe('Require a ⅔ majority');
+});

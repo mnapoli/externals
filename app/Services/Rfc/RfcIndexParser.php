@@ -23,7 +23,8 @@ class RfcIndexParser
         $subsection = null;
         $position = 0;
 
-        foreach (preg_split('/\R/', $source) ?: [] as $line) {
+        // \R would also match the byte 0x85, which is inside characters like "⅔" or "Å"
+        foreach (preg_split('/\r\n|\n|\r/', $source) ?: [] as $line) {
             if (preg_match('/^\s*={5}([^=].*?)={5}\s*$/', $line, $matches)) {
                 $status = RfcStatus::fromIndexSection(mb_trim($matches[1]));
                 $subsection = null;

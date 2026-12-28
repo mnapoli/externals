@@ -120,7 +120,7 @@ class EmailContentParser
                 # Optional extra line break
                 \R?
                 From: .+$
-            /sx', '', $content);
+            /sxu', '', $content);
     }
 
     private function stripQuoteHeaders(string $content): string
