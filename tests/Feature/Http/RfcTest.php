@@ -124,6 +124,21 @@ test('shows an RFC with its votes, threads and text', function (): void {
     $response->assertSee('<link rel="canonical" href="https://wiki.php.net/rfc/pipe-operator-v3">', false);
 });
 
+test('shows the inline code of an RFC that is written as HTML, and escapes any other HTML', function (): void {
+    Rfc::factory()->create([
+        'slug' => 'iterables',
+        'content' => 'Yields <code>&#36;start &#43; 2 &#42; &#36;step</code>, <code onclick="alert(1)">a</code> and <script>alert(2)</script>.',
+    ]);
+
+    $response = $this->get('/rfc/iterables');
+
+    $response->assertOk();
+    $response->assertSee('Yields <code>$start + 2 * $step</code>', false);
+    $response->assertSee('&lt;code onclick=', false);
+    $response->assertDontSee('<code onclick=', false);
+    $response->assertDontSee('<script>alert(2)', false);
+});
+
 test('an unknown RFC is not found', function (): void {
     $this->get('/rfc/unknown')->assertNotFound();
     $this->get('/rfc/unknown.md')->assertNotFound();
